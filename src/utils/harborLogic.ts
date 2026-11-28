@@ -65,6 +65,30 @@ export function validateWaitlistForm(
   };
 }
 
+export const CONTACT_RECIPIENT_EMAIL = 'jstewart@harborsupport.org';
+
+export function buildContactMailtoUrl(
+  input: WaitlistFormInput,
+  recipient = CONTACT_RECIPIENT_EMAIL,
+): string {
+  const cleanName = input.fullName.replace(/[\r\n\0]+/g, ' ').trim();
+  const cleanEmail = input.email.replace(/[\r\n\0]+/g, ' ').trim();
+  const cleanPhone = input.phone.replace(/[\r\n\0]+/g, ' ').trim();
+
+  const subject = `Harbor Contact Info — ${cleanName}`;
+  const body = [
+    'Hi,',
+    '',
+    'Here is my contact information from harborsupport.org:',
+    '',
+    `Name: ${cleanName}`,
+    `Email: ${cleanEmail}`,
+    `Phone: ${cleanPhone || 'Not provided'}`,
+  ].join('\n');
+
+  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export function validateSearchQuery(query: string): {
   valid: boolean;
   sanitized: string;

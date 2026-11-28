@@ -1,7 +1,9 @@
 import { FormEvent, RefObject, useState } from 'react';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Mail } from 'lucide-react';
 import { HARBOR_CONTACTS, HARBOR_PHONE } from '../data/harborContent';
 import {
+  buildContactMailtoUrl,
+  CONTACT_RECIPIENT_EMAIL,
   validateWaitlistForm,
   WaitlistFormInput,
 } from '../utils/harborLogic';
@@ -10,12 +12,11 @@ interface EarlyAccessSectionProps {
   nameInputRef: RefObject<HTMLInputElement | null>;
 }
 
-interface WaitlistConfirmation {
-  referenceCode: string;
+interface ContactDraft {
   fullName: string;
   email: string;
   phone: string | null;
-  submittedAt: string;
+  mailtoUrl: string;
 }
 
 const INITIAL_FORM: WaitlistFormInput = {
@@ -26,18 +27,14 @@ const INITIAL_FORM: WaitlistFormInput = {
 
 export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
   const [form, setForm] = useState<WaitlistFormInput>(INITIAL_FORM);
-  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<
     Partial<Record<keyof WaitlistFormInput, string>>
   >({});
-  const [submitting, setSubmitting] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [confirmation, setConfirmation] =
-    useState<WaitlistConfirmation | null>(null);
+  const [draft, setDraft] = useState<ContactDraft | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setServerError(null);
 
     const validation = validateWaitlistForm(form);
     if (!validation.valid) {
@@ -46,53 +43,51 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
     }
 
     setErrors({});
-    setSubmitting(true);
+    setCopied(false);
+
+    const cleanName = form.fullName.trim();
+    const cleanEmail = form.email.trim();
+    const cleanPhone = form.phone.trim() || null;
+    const mailtoUrl = buildContactMailtoUrl(form);
+
+    setDraft({
+      fullName: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      mailtoUrl,
+    });
+
+    const anchor = document.createElement('a');
+    anchor.href = mailtoUrl;
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  };
+
+  const handleCopyDetails = async () => {
+    if (!draft) return;
+    const summary = [
+      `To: ${CONTACT_RECIPIENT_EMAIL}`,
+      `Name: ${draft.fullName}`,
+      `Email: ${draft.email}`,
+      `Phone: ${draft.phone ?? 'Not provided'}`,
+    ].join('\n');
 
     try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, website: honeypot }),
-      });
-
-      const payload = (await response.json()) as Partial<WaitlistConfirmation> & {
-        error?: string;
-        fieldErrors?: Partial<Record<keyof WaitlistFormInput, string>>;
-      };
-
-      if (!response.ok) {
-        if (payload.fieldErrors) {
-          setErrors(payload.fieldErrors);
-        }
-        throw new Error(
-          payload.error || 'Unable to submit your contact information.',
-        );
-      }
-
-      setConfirmation({
-        referenceCode: payload.referenceCode ?? 'HBR-CONFIRMED',
-        fullName: payload.fullName ?? form.fullName.trim(),
-        email: payload.email ?? form.email.trim(),
-        phone: payload.phone ?? (form.phone.trim() || null),
-        submittedAt: payload.submittedAt ?? new Date().toISOString(),
-      });
-    } catch (err: unknown) {
-      setServerError(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach the server. Please try again.',
-      );
-    } finally {
-      setSubmitting(false);
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
     }
   };
 
   const handleReset = () => {
     setForm(INITIAL_FORM);
-    setHoneypot('');
     setErrors({});
-    setServerError(null);
-    setConfirmation(null);
+    setDraft(null);
+    setCopied(false);
   };
 
   return (
@@ -110,8 +105,14 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
               Share your contact information and we’ll reach out directly.
             </h2>
             <p className="mt-4 text-base leading-[1.65] text-[#425866]">
-              Leave your name and email—plus an optional phone number—and our
-              team will follow up personally.
+              Enter your details and we’ll open a pre-filled email straight to{' '}
+              <a
+                href={`mailto:${CONTACT_RECIPIENT_EMAIL}`}
+                className="font-mono text-sm text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/40 hover:decoration-[#0E5A6D]"
+              >
+                {CONTACT_RECIPIENT_EMAIL}
+              </a>
+              —just tap Send.
             </p>
 
             <dl className="mt-8 pt-6 border-t border-[#D9E3E8] space-y-2 text-xs text-[#425866]">
@@ -154,7 +155,7 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
 
           <div className="lg:col-span-7">
             <div className="rounded-xl border border-[#D9E3E8] bg-white p-6 sm:p-8">
-              {confirmation ? (
+              {draft ? (
                 <div
                   role="status"
                   data-testid="waitlist-confirmation"
@@ -167,50 +168,64 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                     />
                     <div>
                       <p className="text-xs font-mono text-[#0E5A6D] font-medium">
-                        Confirmation {confirmation.referenceCode}
+                        To: {CONTACT_RECIPIENT_EMAIL}
                       </p>
                       <h3 className="mt-1 font-display text-2xl font-normal text-[#11222C]">
-                        Thanks, {confirmation.fullName} — we’ve got your details.
+                        Your email draft is ready, {draft.fullName}.
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-[#425866]">
-                        Your contact information for{' '}
+                        Your email app should open with your details for{' '}
                         <strong className="font-semibold text-[#11222C]">
-                          {confirmation.email}
+                          {draft.email}
                         </strong>
-                        {confirmation.phone ? ` (${confirmation.phone})` : ''} has
-                        been sent directly to our team.
+                        {draft.phone ? ` (${draft.phone})` : ''} ready to send
+                        directly to{' '}
+                        <span className="font-mono text-xs text-[#11222C]">
+                          {CONTACT_RECIPIENT_EMAIL}
+                        </span>
+                        .
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-5 border-t border-[#EEF3F5] flex flex-wrap items-center justify-between gap-4">
-                    <span className="text-xs text-[#4C6270]">
-                      We’ll follow up shortly — no marketing spam.
-                    </span>
+                  <div className="pt-5 border-t border-[#EEF3F5] flex flex-wrap items-center gap-3">
+                    <a
+                      href={draft.mailtoUrl}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Mail className="w-4 h-4" aria-hidden="true" />
+                      <span>Open Email App</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyDetails}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[#11222C] border border-[#D9E3E8] hover:border-[#0E5A6D] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#0E5A6D]" aria-hidden="true" />
+                          <span>Copied Details</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Copy Details</span>
+                        </>
+                      )}
+                    </button>
+
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="px-4 py-2 text-xs font-medium text-[#11222C] border border-[#D9E3E8] hover:border-[#0E5A6D] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="ml-auto px-3 py-2 text-xs font-medium text-[#4C6270] hover:text-[#11222C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Send Another Submission
+                      Edit Info
                     </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  <div className="sr-only" aria-hidden="true">
-                    <label htmlFor="waitlist-website">Website</label>
-                    <input
-                      id="waitlist-website"
-                      name="website"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={honeypot}
-                      onChange={(e) => setHoneypot(e.target.value)}
-                    />
-                  </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -328,42 +343,13 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                     )}
                   </div>
 
-                  {serverError && (
-                    <div
-                      role="alert"
-                      className="rounded-lg border border-[#E5C6C6] bg-[#FDF6F6] p-4 space-y-2 text-xs text-[#6E2626]"
-                    >
-                      <p className="font-semibold text-[#8A2424]">{serverError}</p>
-                      <p>
-                        You can also send your contact details directly to{' '}
-                        <a
-                          href={`mailto:jstewart@harborsupport.org?subject=${encodeURIComponent('Harbor Contact Request')}`}
-                          className="font-mono text-[#0E5A6D] underline underline-offset-4"
-                        >
-                          jstewart@harborsupport.org
-                        </a>
-                        .
-                      </p>
-                    </div>
-                  )}
-
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                     <button
                       type="submit"
-                      disabled={submitting}
-                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      {submitting ? (
-                        <>
-                          <Loader2
-                            className="w-4 h-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <span>Get Started</span>
-                      )}
+                      <Mail className="w-4 h-4" aria-hidden="true" />
+                      <span>Send Contact Info</span>
                     </button>
 
                     <span className="text-xs text-[#4C6270]">

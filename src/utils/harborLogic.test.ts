@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildContactMailtoUrl,
   extractVerifiedSources,
   getNextPracticeStep,
   parseStructuredGuidance,
@@ -45,6 +46,21 @@ test('validateWaitlistForm rejects malformed email and accepts valid contact inf
   });
   assert.equal(validWithPhone.valid, true);
   assert.deepEqual(validWithPhone.errors, {});
+});
+
+test('buildContactMailtoUrl encodes pre-filled contact details to jstewart@harborsupport.org', () => {
+  const url = buildContactMailtoUrl({
+    fullName: 'Maya Lin\r\n',
+    email: 'maya@example.org',
+    phone: '(480) 555-0192',
+  });
+
+  assert.ok(url.startsWith('mailto:jstewart@harborsupport.org?subject='));
+  const query = new URLSearchParams(url.split('?')[1]);
+  assert.equal(query.get('subject'), 'Harbor Contact Info — Maya Lin');
+  assert.ok(query.get('body')?.includes('Name: Maya Lin'));
+  assert.ok(query.get('body')?.includes('Email: maya@example.org'));
+  assert.ok(query.get('body')?.includes('Phone: (480) 555-0192'));
 });
 
 test('validateSearchQuery enforces length bounds and collapses whitespace', () => {
