@@ -46,6 +46,45 @@ export interface TestimonialItem {
   changeNote: string;
 }
 
+export interface RoadmapPhase {
+  id: string;
+  phaseLabel: string;
+  title: string;
+  status: 'Live Demo' | 'Coming Soon' | 'Future Build';
+  summary: string;
+  scope: string;
+}
+
+export const ROADMAP_PHASES: RoadmapPhase[] = [
+  {
+    id: 'phase-1',
+    phaseLabel: 'Phase 1',
+    title: 'Harbor Core',
+    status: 'Live Demo',
+    summary:
+      'Three-minute daily check-ins, clinician-authored grounding exercises, and structured between-session notes—available now to explore in the interactive demo.',
+    scope: 'Guided check-ins, CBT & somatic practices, private session summaries',
+  },
+  {
+    id: 'phase-2',
+    phaseLabel: 'Phase 2',
+    title: 'Street Care & Offline Transit Routing',
+    status: 'Coming Soon',
+    summary:
+      'Low-bandwidth, offline-first field navigation connecting unhoused and transit-dependent neighbors to nearby shelters, clinics, and bus or rail routes without cellular data.',
+    scope: 'Offline transit routing, local shelter intake hours, street-care handoffs',
+  },
+  {
+    id: 'phase-3',
+    phaseLabel: 'Phase 3',
+    title: 'Community Access Kiosks',
+    status: 'Future Build',
+    summary:
+      'Privacy-screened public stations placed in libraries, transit hubs, and community centers so anyone without a personal smartphone can access calm grounding tools and care directions.',
+    scope: 'Zero-login public terminals, multilingual guidance, printed transit steps',
+  },
+];
+
 export const HERO_IMAGE = {
   src: '/src/assets/images/hero_harbor_sanctuary_1795347668511.jpg',
   alt: 'Sunlit coastal reading sanctuary overlooking calm misty harbor water',

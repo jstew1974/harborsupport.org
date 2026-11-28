@@ -25,6 +25,9 @@ export function Footer() {
             aria-label="Footer"
             className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#4C6270]"
           >
+            <a href="#roadmap" className="hover:text-[#11222C] transition-colors">
+              Roadmap
+            </a>
             <a href="#approach" className="hover:text-[#11222C] transition-colors">
               Approach
             </a>

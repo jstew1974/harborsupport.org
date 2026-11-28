@@ -6,6 +6,7 @@ const WHITE_PAPER_URL =
 const INTERACTIVE_DEMO_URL = 'https://jstew1974.github.io/Harbor-support-app-/';
 
 const NAV_LINKS = [
+  { href: '#roadmap', label: 'Roadmap' },
   { href: '#approach', label: 'Approach' },
   { href: '#outcomes', label: 'Outcomes' },
   { href: '#contact', label: 'Contact' },

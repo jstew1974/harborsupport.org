@@ -1,5 +1,6 @@
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { EcosystemRoadmapSection } from './components/EcosystemRoadmapSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { OutcomesSection } from './components/OutcomesSection';
 import { Footer } from './components/Footer';
@@ -18,6 +19,7 @@ export default function App() {
 
       <main id="main-content" className="flex-1">
         <HeroSection />
+        <EcosystemRoadmapSection />
         <CapabilitiesSection />
         <OutcomesSection />
       </main>
