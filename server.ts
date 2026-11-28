@@ -7,7 +7,12 @@ import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
 import { GoogleGenAI } from '@google/genai';
 import {
+  buildSearchCacheKey,
+  classifyGeminiSearchError,
+  createSearchCache,
   extractVerifiedSources,
+  normalizeApiKey,
+  shouldRetryGeminiError,
   validateSearchQuery,
   validateWaitlistForm,
 } from './src/utils/harborLogic.ts';
@@ -24,6 +29,14 @@ const isProduction = process.env.NODE_ENV === 'production';
 const DEFAULT_WAITLIST_RECIPIENT = 'jstewart@harborsupport.org';
 const DEFAULT_RESEND_FROM = 'Harbor Support <info@mail.harborsupport.org>';
 const allowWaitlistRequest = createRateLimiter(5, 15 * 60 * 1000);
+const searchResponseCache = createSearchCache<{
+  query: string;
+  region: string | null;
+  answer: string;
+  sources: ReturnType<typeof extractVerifiedSources>;
+  searchQueries: string[];
+  retrievedAt: string;
+}>(15 * 60 * 1000, 50);
 
 function isRetryableResendError(error: {
   name?: string;
@@ -146,8 +159,8 @@ async function deliverWaitlistEmail(
 }
 
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  const apiKey = normalizeApiKey(process.env.GEMINI_API_KEY);
+  if (!apiKey) {
     return null;
   }
   return new GoogleGenAI({
@@ -182,6 +195,13 @@ async function createServer() {
     const validation = validateSearchQuery(rawQuery);
     if (!validation.valid) {
       res.status(400).json({ error: validation.error });
+      return;
+    }
+
+    const cacheKey = buildSearchCacheKey(validation.sanitized, rawRegion);
+    const cached = searchResponseCache.get(cacheKey);
+    if (cached) {
+      res.json(cached);
       return;
     }
 
@@ -224,8 +244,10 @@ async function createServer() {
             typeof (attemptErr as { status: unknown }).status === 'number'
               ? (attemptErr as { status: number }).status
               : 0;
+          const attemptMsg =
+            attemptErr instanceof Error ? attemptErr.message : '';
 
-          if ((status === 429 || status === 503) && attempt < maxAttempts) {
+          if (shouldRetryGeminiError(status, attemptMsg) && attempt < maxAttempts) {
             await new Promise((resolve) =>
               setTimeout(resolve, 600 * Math.pow(2, attempt - 1)),
             );
@@ -255,14 +277,17 @@ async function createServer() {
           )
         : [];
 
-      res.json({
+      const payload = {
         query: validation.sanitized,
         region: rawRegion || null,
         answer,
         sources,
         searchQueries,
         retrievedAt: new Date().toISOString(),
-      });
+      };
+
+      searchResponseCache.set(cacheKey, payload);
+      res.json(payload);
     } catch (err: unknown) {
       const status =
         typeof err === 'object' &&
@@ -275,24 +300,15 @@ async function createServer() {
       const message =
         err instanceof Error ? err.message : 'Unable to reach live search grounding service.';
 
-      if (status === 403 || status === 400) {
-        res.status(status).json({
-          error:
-            'Could not authenticate with the Gemini API. Please check your API key in Settings > Secrets.',
-        });
-        return;
-      }
-
       if (status === 429) {
-        res.status(429).json({
-          error:
-            'Live search quota is temporarily exhausted. Please try again in a moment or check your billing tier in Settings > Secrets.',
-        });
-        return;
+        console.warn('Gemini resource search hit quota/rate limit (status=429).');
+      } else {
+        console.error(`Gemini resource search error (status=${status}): ${message}`);
       }
 
-      res.status(502).json({
-        error: `Live search failed: ${message}`,
+      const classified = classifyGeminiSearchError(status, message);
+      res.status(classified.httpStatus).json({
+        error: classified.userMessage,
       });
     }
   });

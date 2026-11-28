@@ -2,9 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildContactMailtoUrl,
+  buildSearchCacheKey,
+  classifyGeminiSearchError,
+  createSearchCache,
   extractVerifiedSources,
   getNextPracticeStep,
+  normalizeApiKey,
   parseStructuredGuidance,
+  shouldRetryGeminiError,
   validateSearchQuery,
   validateWaitlistForm,
 } from './harborLogic';
@@ -110,3 +115,71 @@ test('getNextPracticeStep wraps cleanly around step count', () => {
   assert.equal(getNextPracticeStep(2, 3), 0);
   assert.equal(getNextPracticeStep(0, 0), 0);
 });
+
+test('normalizeApiKey strips accidental surrounding quotes and rejects placeholders', () => {
+  assert.equal(normalizeApiKey(undefined), null);
+  assert.equal(normalizeApiKey('   '), null);
+  assert.equal(normalizeApiKey('"MY_GEMINI_API_KEY"'), null);
+  assert.equal(normalizeApiKey(' "AIzaSyTest123" '), 'AIzaSyTest123');
+  assert.equal(normalizeApiKey("'AIzaSyTest456'"), 'AIzaSyTest456');
+});
+
+test('classifyGeminiSearchError separates auth errors from non-auth 400 and 429/404 errors', () => {
+  const invalidKey = classifyGeminiSearchError(
+    400,
+    '{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","details":[{"reason":"API_KEY_INVALID"}]}}',
+  );
+  assert.equal(invalidKey.isAuthError, true);
+  assert.equal(invalidKey.httpStatus, 400);
+
+  const referrerBlocked = classifyGeminiSearchError(
+    403,
+    'PERMISSION_DENIED: Requests from referer <empty> are blocked.',
+  );
+  assert.equal(referrerBlocked.isAuthError, true);
+  assert.equal(referrerBlocked.httpStatus, 403);
+
+  const nonAuth400 = classifyGeminiSearchError(400, 'INVALID_ARGUMENT: malformed input');
+  assert.equal(nonAuth400.isAuthError, false);
+  assert.equal(nonAuth400.httpStatus, 400);
+
+  const quota = classifyGeminiSearchError(429, 'RESOURCE_EXHAUSTED');
+  assert.equal(quota.isAuthError, false);
+  assert.equal(quota.httpStatus, 429);
+
+  const notFound = classifyGeminiSearchError(404, 'NOT_FOUND');
+  assert.equal(notFound.isAuthError, false);
+  assert.equal(notFound.httpStatus, 502);
+});
+
+test('shouldRetryGeminiError skips retries on hard billing quota exhaustion', () => {
+  assert.equal(shouldRetryGeminiError(503, 'Service unavailable'), true);
+  assert.equal(shouldRetryGeminiError(429, 'Rate limit exceeded, retry shortly'), true);
+  assert.equal(
+    shouldRetryGeminiError(
+      429,
+      'You exceeded your current quota, please check your plan and billing details.',
+    ),
+    false,
+  );
+  assert.equal(shouldRetryGeminiError(400, 'API_KEY_INVALID'), false);
+});
+
+test('createSearchCache caches normalized queries within TTL and evicts expired entries', () => {
+  const cache = createSearchCache<string>(1000, 2);
+  const k1 = buildSearchCacheKey('  Free   Crisis Lines ', 'Phoenix, AZ ');
+  const k2 = buildSearchCacheKey('free crisis lines', 'phoenix, az');
+  assert.equal(k1, k2);
+
+  cache.set(k1, 'cached-result', 100);
+  assert.equal(cache.get(k2, 500), 'cached-result');
+  assert.equal(cache.get(k2, 1100), null);
+
+  cache.set('a::', '1', 2000);
+  cache.set('b::', '2', 2000);
+  cache.set('c::', '3', 2000);
+  assert.equal(cache.get('a::', 2001), null);
+  assert.equal(cache.get('c::', 2001), '3');
+});
+
+

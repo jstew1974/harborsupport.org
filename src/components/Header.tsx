@@ -7,7 +7,6 @@ const INTERACTIVE_DEMO_URL = 'https://jstew1974.github.io/Harbor-support-app-/';
 
 const NAV_LINKS = [
   { href: '#approach', label: 'Approach' },
-  { href: '#care-finder', label: 'Care Finder' },
   { href: '#outcomes', label: 'Outcomes' },
   { href: '#contact', label: 'Contact' },
 ];

@@ -16,8 +16,8 @@ export function Footer() {
               Harbor
             </a>
             <p className="mt-1.5 text-xs text-[#4C6270] max-w-[52ch] leading-relaxed">
-              Evidence-based mental health support and live verified care
-              discovery. Designed with licensed clinical advisors.
+              Evidence-based mental health support for the days between
+              sessions. Designed with licensed clinical advisors.
             </p>
           </div>
 
@@ -27,9 +27,6 @@ export function Footer() {
           >
             <a href="#approach" className="hover:text-[#11222C] transition-colors">
               Approach
-            </a>
-            <a href="#care-finder" className="hover:text-[#11222C] transition-colors">
-              Care Finder
             </a>
             <a href="#outcomes" className="hover:text-[#11222C] transition-colors">
               Outcomes

@@ -1,7 +1,6 @@
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
-import { CareFinderSection } from './components/CareFinderSection';
 import { OutcomesSection } from './components/OutcomesSection';
 import { Footer } from './components/Footer';
 
@@ -20,7 +19,6 @@ export default function App() {
       <main id="main-content" className="flex-1">
         <HeroSection />
         <CapabilitiesSection />
-        <CareFinderSection />
         <OutcomesSection />
       </main>
 

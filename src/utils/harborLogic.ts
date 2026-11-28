@@ -201,3 +201,115 @@ export function getNextPracticeStep(
   if (totalSteps <= 0) return 0;
   return (currentStepIndex + 1) % totalSteps;
 }
+
+export function normalizeApiKey(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/^["']+|["']+$/g, '').trim();
+  if (!cleaned || cleaned === 'MY_GEMINI_API_KEY') {
+    return null;
+  }
+  return cleaned;
+}
+
+export interface ClassifiedGeminiError {
+  httpStatus: number;
+  userMessage: string;
+  isAuthError: boolean;
+}
+
+const AUTH_ERROR_PATTERN =
+  /api[_\s-]*key|permission[_\s-]*denied|unauthenticated|credentials|referrer|forbidden/i;
+
+export function classifyGeminiSearchError(
+  status: number,
+  rawMessage: string,
+): ClassifiedGeminiError {
+  if (status === 403 || (status === 400 && AUTH_ERROR_PATTERN.test(rawMessage))) {
+    return {
+      httpStatus: status,
+      isAuthError: true,
+      userMessage:
+        'Could not authenticate with the Gemini API. Please check GEMINI_API_KEY in your hosting environment variables (or Settings > Secrets), ensuring there are no extra quotes or HTTP referrer restrictions.',
+    };
+  }
+
+  if (status === 429) {
+    return {
+      httpStatus: 429,
+      isAuthError: false,
+      userMessage:
+        'Live search quota is temporarily exhausted. Upgrading to a paid tier increases your quota—select a billing-enabled API key in Settings > Secrets (or update GEMINI_API_KEY in your hosting environment).',
+    };
+  }
+
+  if (status === 404) {
+    return {
+      httpStatus: 502,
+      isAuthError: false,
+      userMessage:
+        'Live resource search model is currently unavailable. Please try again shortly.',
+    };
+  }
+
+  if (status === 400) {
+    return {
+      httpStatus: 400,
+      isAuthError: false,
+      userMessage:
+        'Live resource search could not process that query. Please try rephrasing your search.',
+    };
+  }
+
+  return {
+    httpStatus: 502,
+    isAuthError: false,
+    userMessage:
+      'Live resource search is temporarily unavailable. Please try again in a moment.',
+  };
+}
+
+export function shouldRetryGeminiError(
+  status: number,
+  rawMessage: string,
+): boolean {
+  if (status === 503) {
+    return true;
+  }
+  if (status === 429) {
+    return !/plan and billing|billing details/i.test(rawMessage);
+  }
+  return false;
+}
+
+export function buildSearchCacheKey(query: string, region: string): string {
+  const normQuery = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  const normRegion = region.trim().toLowerCase().replace(/\s+/g, ' ');
+  return `${normQuery}::${normRegion}`;
+}
+
+export function createSearchCache<T>(ttlMs: number, maxEntries = 50) {
+  const store = new Map<string, { value: T; expiresAt: number }>();
+
+  return {
+    get(key: string, now = Date.now()): T | null {
+      const entry = store.get(key);
+      if (!entry) return null;
+      if (entry.expiresAt <= now) {
+        store.delete(key);
+        return null;
+      }
+      return entry.value;
+    },
+    set(key: string, value: T, now = Date.now()): void {
+      if (store.size >= maxEntries && !store.has(key)) {
+        const oldestKey = store.keys().next().value;
+        if (oldestKey !== undefined) {
+          store.delete(oldestKey);
+        }
+      }
+      store.set(key, { value, expiresAt: now + ttlMs });
+    },
+  };
+}
+
+

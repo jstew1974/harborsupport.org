@@ -25,9 +25,8 @@ export function HeroSection() {
 
               <p className="mt-6 text-base sm:text-[17px] leading-[1.65] text-[#425866] max-w-[54ch]">
                 Harbor pairs three-minute daily check-ins and clinician-authored
-                grounding exercises with a live, search-verified directory of
-                local care and crisis resources—so you always have a calm next
-                step.
+                grounding exercises with structured between-session notes—so you
+                always have a calm next step.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-5">
@@ -42,10 +41,10 @@ export function HeroSection() {
                 </a>
 
                 <a
-                  href="#care-finder"
+                  href="#approach"
                   className="inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/40 hover:decoration-[#0E5A6D] transition-colors whitespace-nowrap shrink-0"
                 >
-                  Search Verified Care Resources
+                  Explore the Approach
                 </a>
               </div>
             </div>

@@ -4,7 +4,7 @@ export function OutcomesSection() {
   return (
     <section
       id="outcomes"
-      className="scroll-mt-16 py-20 sm:py-28 border-t border-[#D9E3E8] bg-white"
+      className="scroll-mt-16 py-20 sm:py-28 border-t border-[#D9E3E8] bg-[#F8FAFB]"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
         <div className="max-w-[66ch]">
@@ -22,7 +22,7 @@ export function OutcomesSection() {
           {CLINICAL_OUTCOMES.map((outcome) => (
             <article
               key={outcome.id}
-              className="rounded-xl border border-[#D9E3E8] bg-[#F8FAFB] p-6 sm:p-8 flex flex-col justify-between gap-6"
+              className="rounded-xl border border-[#D9E3E8] bg-white p-6 sm:p-8 flex flex-col justify-between gap-6"
             >
               <div>
                 <p className="text-xs text-[#4C6270] mb-4">{outcome.cohort}</p>

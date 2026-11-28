@@ -28,13 +28,6 @@ export interface MicroPractice {
   }[];
 }
 
-export interface CuratedSearchPrompt {
-  id: string;
-  label: string;
-  query: string;
-  region?: string;
-}
-
 export interface ClinicalOutcome {
   id: string;
   metric: string;
@@ -76,8 +69,8 @@ export const CLINICAL_METRICS: ClinicalMetric[] = [
   },
   {
     value: '24/7',
-    label: 'Verified care lookup',
-    context: 'Live search-grounded directories',
+    label: 'Offline micro-practices',
+    context: 'Guided support whenever stress peaks',
   },
 ];
 
@@ -198,31 +191,6 @@ export const MICRO_PRACTICES: MicroPractice[] = [
         detail: 'Distinguish distant traffic, room airflow, or the rhythm of your own breath.',
       },
     ],
-  },
-];
-
-export const CURATED_SEARCH_PROMPTS: CuratedSearchPrompt[] = [
-  {
-    id: 'us-crisis',
-    label: 'Free 24/7 crisis lines (US)',
-    query: 'Verified free 24/7 mental health crisis hotlines and text support lines in the United States',
-    region: 'United States',
-  },
-  {
-    id: 'nimh-sleep',
-    label: 'NIMH guidance on anxiety & sleep',
-    query: 'Latest NIMH and APA evidence-based guidance for managing anxiety-related insomnia',
-  },
-  {
-    id: 'sliding-scale',
-    label: 'Sliding-scale therapy directories',
-    query: 'Reputable low-cost and sliding-scale therapy directories and community mental health clinics',
-    region: 'United States',
-  },
-  {
-    id: 'burnout-cbt',
-    label: 'Clinical burnout recovery practices',
-    query: 'Evidence-based clinical psychology strategies for occupational burnout recovery',
   },
 ];
 
