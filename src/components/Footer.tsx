@@ -2,7 +2,10 @@ import { HARBOR_CONTACTS, HARBOR_PHONE } from '../data/harborContent';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#D9E3E8] bg-white py-12">
+    <footer
+      id="contact"
+      className="scroll-mt-16 border-t border-[#D9E3E8] bg-white py-12"
+    >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b border-[#EEF3F5]">
           <div>
@@ -31,7 +34,7 @@ export function Footer() {
             <a href="#outcomes" className="hover:text-[#11222C] transition-colors">
               Outcomes
             </a>
-            <a href="#get-started" className="hover:text-[#11222C] transition-colors">
+            <a href="#contact" className="hover:text-[#11222C] transition-colors">
               Contact
             </a>
           </nav>

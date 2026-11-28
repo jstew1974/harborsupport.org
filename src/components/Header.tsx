@@ -1,27 +1,19 @@
 import { useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
-interface HeaderProps {
-  onRequestAccess: () => void;
-}
-
 const WHITE_PAPER_URL =
   'https://docs.google.com/document/d/13exbH8K-Pz6ry07wXc5RS9RnAzilF4--/edit?usp=drivesdk&ouid=100201622669659360085&rtpof=true&sd=true';
+const INTERACTIVE_DEMO_URL = 'https://jstew1974.github.io/Harbor-support-app-/';
 
 const NAV_LINKS = [
   { href: '#approach', label: 'Approach' },
   { href: '#care-finder', label: 'Care Finder' },
   { href: '#outcomes', label: 'Outcomes' },
-  { href: '#get-started', label: 'Contact' },
+  { href: '#contact', label: 'Contact' },
 ];
 
-export function Header({ onRequestAccess }: HeaderProps) {
+export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleMobileAction = () => {
-    setMobileMenuOpen(false);
-    onRequestAccess();
-  };
 
   return (
     <header className="sticky top-0 z-40 bg-[#F8FAFB]/95 backdrop-blur-sm border-b border-[#D9E3E8]">
@@ -50,7 +42,7 @@ export function Header({ onRequestAccess }: HeaderProps) {
           ))}
         </nav>
 
-        {/* Zone 3: White Paper & primary Get Started actions */}
+        {/* Zone 3: White Paper & Interactive Demo actions */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
           <a
             href={WHITE_PAPER_URL}
@@ -61,13 +53,15 @@ export function Header({ onRequestAccess }: HeaderProps) {
             <span>White Paper</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
-          <button
-            type="button"
-            onClick={onRequestAccess}
-            className="px-5 py-2.5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+          <a
+            href={INTERACTIVE_DEMO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
           >
-            Get Started
-          </button>
+            <span>Try Demo</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
         </div>
 
         {/* Mobile drawer button */}
@@ -115,13 +109,16 @@ export function Header({ onRequestAccess }: HeaderProps) {
               <span>White Paper</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
-            <button
-              type="button"
-              onClick={handleMobileAction}
-              className="w-full py-3 px-5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            <a
+              href={INTERACTIVE_DEMO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors whitespace-nowrap"
             >
-              Get Started
-            </button>
+              <span>Try Interactive Demo</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
         </nav>
       )}
