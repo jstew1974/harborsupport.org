@@ -2,7 +2,6 @@ import { FormEvent, RefObject, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { HARBOR_CONTACTS, HARBOR_PHONE } from '../data/harborContent';
 import {
-  SUPPORT_FOCUS_OPTIONS,
   validateWaitlistForm,
   WaitlistFormInput,
 } from '../utils/harborLogic';
@@ -15,17 +14,14 @@ interface WaitlistConfirmation {
   referenceCode: string;
   fullName: string;
   email: string;
-  focusArea: string;
-  region: string | null;
+  phone: string | null;
   submittedAt: string;
 }
 
 const INITIAL_FORM: WaitlistFormInput = {
   fullName: '',
   email: '',
-  focusArea: SUPPORT_FOCUS_OPTIONS[0],
-  region: '',
-  acceptedConsent: false,
+  phone: '',
 };
 
 export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
@@ -69,7 +65,7 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
           setErrors(payload.fieldErrors);
         }
         throw new Error(
-          payload.error || 'Unable to submit your request.',
+          payload.error || 'Unable to submit your contact information.',
         );
       }
 
@@ -77,8 +73,7 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
         referenceCode: payload.referenceCode ?? 'HBR-CONFIRMED',
         fullName: payload.fullName ?? form.fullName.trim(),
         email: payload.email ?? form.email.trim(),
-        focusArea: payload.focusArea ?? form.focusArea,
-        region: payload.region ?? (form.region.trim() || null),
+        phone: payload.phone ?? (form.phone.trim() || null),
         submittedAt: payload.submittedAt ?? new Date().toISOString(),
       });
     } catch (err: unknown) {
@@ -112,69 +107,48 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
               Get Started with Harbor
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-[-0.02em] leading-[1.15] text-[#11222C] text-balance">
-              Start using Harbor for daily support or your care practice.
+              Share your contact information and we’ll reach out directly.
             </h2>
             <p className="mt-4 text-base leading-[1.65] text-[#425866]">
-              Share your details below and we’ll send your personalized
-              onboarding guide, curated local care directory, and clinician
-              templates.
+              Leave your name and email—plus an optional phone number—and our
+              team will follow up personally.
             </p>
 
-            <dl className="mt-8 pt-6 border-t border-[#D9E3E8] space-y-4 text-sm">
-              <div>
-                <dt className="font-semibold text-[#11222C]">
-                  Individual membership
-                </dt>
-                <dd className="text-[#425866] mt-0.5">
-                  Open to the public with private daily check-ins, grounding
-                  tools, and permanent member data export.
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-[#11222C]">
-                  Outpatient clinics &amp; therapists
-                </dt>
-                <dd className="text-[#425866] mt-0.5">
-                  Includes HIPAA-aligned session summary templates for client
-                  check-ins.
-                </dd>
-              </div>
-              <div className="pt-2 border-t border-[#E6EEF2]">
-                <dt className="font-semibold text-[#11222C] mb-2">
-                  Prefer to write or call directly?
-                </dt>
-                <dd className="space-y-1.5 text-xs text-[#425866]">
-                  {HARBOR_CONTACTS.map((channel) => (
-                    <div
-                      key={channel.email}
-                      className="flex flex-wrap items-baseline justify-between gap-2"
-                    >
-                      <span>{channel.label}</span>
-                      <a
-                        href={`mailto:${channel.email}`}
-                        className="font-mono text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/35 hover:decoration-[#0E5A6D] transition-colors"
-                      >
-                        {channel.email}
-                      </a>
-                    </div>
-                  ))}
-                  <div className="pt-2 mt-2 border-t border-[#E6EEF2] flex flex-wrap items-baseline justify-between gap-2">
-                    <span>
-                      {HARBOR_PHONE.label} · {HARBOR_PHONE.hours}
-                    </span>
+            <dl className="mt-8 pt-6 border-t border-[#D9E3E8] space-y-2 text-xs text-[#425866]">
+              <dt className="font-semibold text-sm text-[#11222C] mb-2">
+                Prefer to write or call directly?
+              </dt>
+              <dd className="space-y-1.5">
+                {HARBOR_CONTACTS.map((channel) => (
+                  <div
+                    key={channel.email}
+                    className="flex flex-wrap items-baseline justify-between gap-2"
+                  >
+                    <span>{channel.label}</span>
                     <a
-                      href={HARBOR_PHONE.href}
-                      className="font-mono tabular-nums text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/35 hover:decoration-[#0E5A6D] transition-colors whitespace-nowrap"
+                      href={`mailto:${channel.email}`}
+                      className="font-mono text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/35 hover:decoration-[#0E5A6D] transition-colors"
                     >
-                      {HARBOR_PHONE.display}
+                      {channel.email}
                     </a>
                   </div>
-                  <p className="pt-1 text-[11px] text-[#5B707D]">
-                    Non-emergency inquiries only · For 24/7 crisis support, call
-                    or text 988.
-                  </p>
-                </dd>
-              </div>
+                ))}
+                <div className="pt-2 mt-2 border-t border-[#E6EEF2] flex flex-wrap items-baseline justify-between gap-2">
+                  <span>
+                    {HARBOR_PHONE.label} · {HARBOR_PHONE.hours}
+                  </span>
+                  <a
+                    href={HARBOR_PHONE.href}
+                    className="font-mono tabular-nums text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/35 hover:decoration-[#0E5A6D] transition-colors whitespace-nowrap"
+                  >
+                    {HARBOR_PHONE.display}
+                  </a>
+                </div>
+                <p className="pt-1 text-[11px] text-[#5B707D]">
+                  Non-emergency inquiries only · For 24/7 crisis support, call
+                  or text 988.
+                </p>
+              </dd>
             </dl>
           </div>
 
@@ -196,39 +170,29 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                         Confirmation {confirmation.referenceCode}
                       </p>
                       <h3 className="mt-1 font-display text-2xl font-normal text-[#11222C]">
-                        We received your request, {confirmation.fullName}.
+                        Thanks, {confirmation.fullName} — we’ve got your details.
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-[#425866]">
-                        We’ve sent your details to our team for{' '}
+                        Your contact information for{' '}
                         <strong className="font-semibold text-[#11222C]">
                           {confirmation.email}
-                        </strong>{' '}
-                        with onboarding resources tailored to{' '}
-                        <strong className="font-semibold text-[#11222C]">
-                          {confirmation.focusArea}
                         </strong>
-                        {confirmation.region ? ` in ${confirmation.region}` : ''}.
+                        {confirmation.phone ? ` (${confirmation.phone})` : ''} has
+                        been sent directly to our team.
                       </p>
                     </div>
                   </div>
 
                   <div className="pt-5 border-t border-[#EEF3F5] flex flex-wrap items-center justify-between gap-4">
                     <span className="text-xs text-[#4C6270]">
-                      Follow-ups arrive from{' '}
-                      <a
-                        href="mailto:info@harborsupport.org"
-                        className="font-mono text-[#11222C] underline underline-offset-4 decoration-[#D9E3E8] hover:decoration-[#0E5A6D]"
-                      >
-                        info@harborsupport.org
-                      </a>{' '}
-                      — no marketing spam.
+                      We’ll follow up shortly — no marketing spam.
                     </span>
                     <button
                       type="button"
                       onClick={handleReset}
                       className="px-4 py-2 text-xs font-medium text-[#11222C] border border-[#D9E3E8] hover:border-[#0E5A6D] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Submit Another Request
+                      Send Another Submission
                     </button>
                   </div>
                 </div>
@@ -246,6 +210,7 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                       onChange={(e) => setHoneypot(e.target.value)}
                     />
                   </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -326,101 +291,39 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="waitlist-focus"
-                        className="block text-xs font-medium text-[#2A4250] mb-1.5"
-                      >
-                        Primary support focus
-                      </label>
-                      <select
-                        id="waitlist-focus"
-                        name="focusArea"
-                        value={form.focusArea}
-                        onChange={(e) => {
-                          setForm((prev) => ({
-                            ...prev,
-                            focusArea: e.target.value,
-                          }));
-                          if (errors.focusArea) {
-                            setErrors((prev) => ({
-                              ...prev,
-                              focusArea: undefined,
-                            }));
-                          }
-                        }}
-                        aria-invalid={Boolean(errors.focusArea)}
-                        className="w-full px-3.5 py-2.5 text-sm text-[#11222C] bg-[#F8FAFB] border border-[#CBD8DF] rounded-lg focus:bg-white focus:border-[#0E5A6D] transition-colors"
-                      >
-                        {SUPPORT_FOCUS_OPTIONS.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="waitlist-region"
-                        className="block text-xs font-medium text-[#2A4250] mb-1.5"
-                      >
-                        City or region (optional)
-                      </label>
-                      <input
-                        id="waitlist-region"
-                        name="region"
-                        type="text"
-                        value={form.region}
-                        onChange={(e) =>
-                          setForm((prev) => ({ ...prev, region: e.target.value }))
-                        }
-                        placeholder="Portland, OR"
-                        className="w-full px-3.5 py-2.5 text-sm text-[#11222C] placeholder:text-[#738A97] bg-[#F8FAFB] border border-[#CBD8DF] rounded-lg focus:bg-white focus:border-[#0E5A6D] transition-colors"
-                      />
-                    </div>
-                  </div>
-
                   <div>
-                    <label className="flex items-start gap-3 cursor-pointer">
-                      <input
-                        id="waitlist-consent"
-                        type="checkbox"
-                        checked={form.acceptedConsent}
-                        onChange={(e) => {
-                          setForm((prev) => ({
-                            ...prev,
-                            acceptedConsent: e.target.checked,
-                          }));
-                          if (errors.acceptedConsent) {
-                            setErrors((prev) => ({
-                              ...prev,
-                              acceptedConsent: undefined,
-                            }));
-                          }
-                        }}
-                        aria-invalid={Boolean(errors.acceptedConsent)}
-                        aria-describedby={
-                          errors.acceptedConsent
-                            ? 'waitlist-consent-error'
-                            : undefined
-                        }
-                        className="mt-1 w-4 h-4 rounded border-[#CBD8DF] text-[#0E5A6D] focus:ring-[#0E5A6D]"
-                      />
-                      <span className="text-xs leading-relaxed text-[#425866]">
-                        I understand Harbor offers daily mental wellness tools
-                        and verified care discovery, and does not provide
-                        emergency medical or crisis intervention.
-                      </span>
+                    <label
+                      htmlFor="waitlist-phone"
+                      className="block text-xs font-medium text-[#2A4250] mb-1.5"
+                    >
+                      Phone number (optional)
                     </label>
-                    {errors.acceptedConsent && (
+                    <input
+                      id="waitlist-phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={form.phone}
+                      onChange={(e) => {
+                        setForm((prev) => ({ ...prev, phone: e.target.value }));
+                        if (errors.phone) {
+                          setErrors((prev) => ({ ...prev, phone: undefined }));
+                        }
+                      }}
+                      placeholder="(480) 555-0192"
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={
+                        errors.phone ? 'waitlist-phone-error' : undefined
+                      }
+                      className="w-full px-3.5 py-2.5 text-sm text-[#11222C] placeholder:text-[#738A97] bg-[#F8FAFB] border border-[#CBD8DF] rounded-lg focus:bg-white focus:border-[#0E5A6D] transition-colors"
+                    />
+                    {errors.phone && (
                       <p
-                        id="waitlist-consent-error"
+                        id="waitlist-phone-error"
                         role="alert"
                         className="mt-1.5 text-xs font-medium text-[#9F2D2D]"
                       >
-                        {errors.acceptedConsent}
+                        {errors.phone}
                       </p>
                     )}
                   </div>
@@ -432,12 +335,12 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                     >
                       <p className="font-semibold text-[#8A2424]">{serverError}</p>
                       <p>
-                        You can also send your request directly to{' '}
+                        You can also send your contact details directly to{' '}
                         <a
-                          href={`mailto:john@harborsupport.org?subject=${encodeURIComponent('Harbor Onboarding Request')}`}
+                          href={`mailto:jstewart@harborsupport.org?subject=${encodeURIComponent('Harbor Contact Request')}`}
                           className="font-mono text-[#0E5A6D] underline underline-offset-4"
                         >
-                          john@harborsupport.org
+                          jstewart@harborsupport.org
                         </a>
                         .
                       </p>
@@ -456,7 +359,7 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                             className="w-4 h-4 animate-spin"
                             aria-hidden="true"
                           />
-                          <span>Sending Request...</span>
+                          <span>Sending...</span>
                         </>
                       ) : (
                         <span>Get Started</span>
@@ -464,7 +367,7 @@ export function EarlyAccessSection({ nameInputRef }: EarlyAccessSectionProps) {
                     </button>
 
                     <span className="text-xs text-[#4C6270]">
-                      Encrypted submission · Delete anytime
+                      Not an emergency service · Crisis support: call or text 988
                     </span>
                   </div>
                 </form>

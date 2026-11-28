@@ -4,47 +4,47 @@ import {
   extractVerifiedSources,
   getNextPracticeStep,
   parseStructuredGuidance,
-  SUPPORT_FOCUS_OPTIONS,
   validateSearchQuery,
   validateWaitlistForm,
 } from './harborLogic';
 
-test('validateWaitlistForm rejects empty required fields', () => {
+test('validateWaitlistForm rejects empty required fields and invalid phone', () => {
   const result = validateWaitlistForm({
     fullName: ' ',
     email: '',
-    focusArea: 'Invalid Option',
-    region: '',
-    acceptedConsent: false,
+    phone: '123',
   });
 
   assert.equal(result.valid, false);
   assert.ok(result.errors.fullName);
   assert.ok(result.errors.email);
-  assert.ok(result.errors.focusArea);
-  assert.ok(result.errors.acceptedConsent);
+  assert.ok(result.errors.phone);
 });
 
-test('validateWaitlistForm rejects malformed email and accepts valid input', () => {
+test('validateWaitlistForm rejects malformed email and accepts valid contact info', () => {
   const badEmail = validateWaitlistForm({
     fullName: 'Maya Lin',
     email: 'maya@invalid',
-    focusArea: SUPPORT_FOCUS_OPTIONS[0],
-    region: 'Seattle, WA',
-    acceptedConsent: true,
+    phone: '',
   });
   assert.equal(badEmail.valid, false);
   assert.ok(badEmail.errors.email);
 
-  const valid = validateWaitlistForm({
+  const validWithoutPhone = validateWaitlistForm({
     fullName: 'Maya Lin',
     email: 'maya.lin@example.org',
-    focusArea: SUPPORT_FOCUS_OPTIONS[1],
-    region: 'Seattle, WA',
-    acceptedConsent: true,
+    phone: '',
   });
-  assert.equal(valid.valid, true);
-  assert.deepEqual(valid.errors, {});
+  assert.equal(validWithoutPhone.valid, true);
+  assert.deepEqual(validWithoutPhone.errors, {});
+
+  const validWithPhone = validateWaitlistForm({
+    fullName: 'Maya Lin',
+    email: 'maya.lin@example.org',
+    phone: '(480) 555-0192',
+  });
+  assert.equal(validWithPhone.valid, true);
+  assert.deepEqual(validWithPhone.errors, {});
 });
 
 test('validateSearchQuery enforces length bounds and collapses whitespace', () => {

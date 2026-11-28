@@ -2,8 +2,7 @@ export interface WaitlistEmailInput {
   referenceCode: string;
   fullName: string;
   email: string;
-  focusArea: string;
-  region: string | null;
+  phone: string | null;
   submittedAt: string;
 }
 
@@ -32,23 +31,21 @@ export function buildWaitlistEmailPayload(
 ): WaitlistEmailPayload {
   const safeName = stripHeaderNewlines(input.fullName).slice(0, 120);
   const safeEmail = stripHeaderNewlines(input.email).slice(0, 160);
-  const safeFocus = stripHeaderNewlines(input.focusArea).slice(0, 120);
-  const safeRegion = input.region
-    ? stripHeaderNewlines(input.region).slice(0, 120)
+  const safePhone = input.phone
+    ? stripHeaderNewlines(input.phone).slice(0, 40)
     : 'Not provided';
   const safeRef = stripHeaderNewlines(input.referenceCode).slice(0, 40);
   const safeTime = stripHeaderNewlines(input.submittedAt).slice(0, 60);
 
-  const subject = `Harbor Onboarding Request (${safeRef}) — ${safeName}`;
+  const subject = `Harbor Contact Request (${safeRef}) — ${safeName}`;
 
   const text = [
-    'New Harbor Onboarding Request',
+    'New Harbor Contact Submission',
     '=============================',
     `Reference: ${safeRef}`,
     `Full Name: ${safeName}`,
     `Email: ${safeEmail}`,
-    `Primary Support Focus: ${safeFocus}`,
-    `City / Region: ${safeRegion}`,
+    `Phone: ${safePhone}`,
     `Submitted At: ${safeTime}`,
     '',
     'Reply directly to this email to reach the sender.',
@@ -57,7 +54,7 @@ export function buildWaitlistEmailPayload(
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #11222C; max-width: 560px; margin: 0 auto; padding: 24px;">
       <p style="font-size: 12px; color: #0E5A6D; font-weight: 600; margin: 0 0 8px 0;">HARBOR SUPPORT · ${escapeHtml(safeRef)}</p>
-      <h2 style="font-size: 20px; font-weight: 600; margin: 0 0 16px 0; color: #11222C;">New Onboarding Request</h2>
+      <h2 style="font-size: 20px; font-weight: 600; margin: 0 0 16px 0; color: #11222C;">New Contact Submission</h2>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid #D9E3E8;">
         <tr>
           <td style="padding: 10px 12px; background: #F8FAFB; border-bottom: 1px solid #EEF3F5; color: #4C6270; width: 38%;">Full name</td>
@@ -68,12 +65,8 @@ export function buildWaitlistEmailPayload(
           <td style="padding: 10px 12px; border-bottom: 1px solid #EEF3F5;"><a href="mailto:${escapeHtml(safeEmail)}" style="color: #0E5A6D;">${escapeHtml(safeEmail)}</a></td>
         </tr>
         <tr>
-          <td style="padding: 10px 12px; background: #F8FAFB; border-bottom: 1px solid #EEF3F5; color: #4C6270;">Primary support focus</td>
-          <td style="padding: 10px 12px; border-bottom: 1px solid #EEF3F5;">${escapeHtml(safeFocus)}</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px 12px; background: #F8FAFB; border-bottom: 1px solid #EEF3F5; color: #4C6270;">City / Region</td>
-          <td style="padding: 10px 12px; border-bottom: 1px solid #EEF3F5;">${escapeHtml(safeRegion)}</td>
+          <td style="padding: 10px 12px; background: #F8FAFB; border-bottom: 1px solid #EEF3F5; color: #4C6270;">Phone number</td>
+          <td style="padding: 10px 12px; border-bottom: 1px solid #EEF3F5;">${escapeHtml(safePhone)}</td>
         </tr>
         <tr>
           <td style="padding: 10px 12px; background: #F8FAFB; color: #4C6270;">Submitted at</td>

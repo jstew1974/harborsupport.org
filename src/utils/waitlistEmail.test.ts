@@ -27,15 +27,14 @@ test('buildWaitlistEmailPayload constructs safe subject, replyTo, text, and esca
     referenceCode: 'HBR-123456',
     fullName: 'Maya <b>Lin</b>\r\n',
     email: 'maya@example.org',
-    focusArea: 'Sleep & Burnout Recovery',
-    region: 'Phoenix, AZ',
+    phone: '(480) 555-0192',
     submittedAt: '2026-11-25T20:00:00.000Z',
   });
 
   assert.equal(payload.replyTo, 'maya@example.org');
   assert.equal(payload.subject.includes('\n'), false);
   assert.ok(payload.text.includes('HBR-123456'));
-  assert.ok(payload.text.includes('Phoenix, AZ'));
+  assert.ok(payload.text.includes('(480) 555-0192'));
   assert.ok(payload.html.includes('&lt;b&gt;Lin&lt;/b&gt;'));
   assert.equal(payload.html.includes('<b>Lin</b>'), false);
 });

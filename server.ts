@@ -21,7 +21,7 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
-const DEFAULT_WAITLIST_RECIPIENT = 'john@harborsupport.org';
+const DEFAULT_WAITLIST_RECIPIENT = 'jstewart@harborsupport.org';
 const DEFAULT_RESEND_FROM = 'Harbor Support <info@mail.harborsupport.org>';
 const allowWaitlistRequest = createRateLimiter(5, 15 * 60 * 1000);
 
@@ -100,7 +100,7 @@ async function deliverWaitlistEmail(
         delivered: false,
         provider: 'resend',
         error:
-          'We could not deliver your request right now. Please try again in a moment or email john@harborsupport.org directly.',
+          'We could not deliver your request right now. Please try again in a moment or email jstewart@harborsupport.org directly.',
       };
     }
   }
@@ -309,7 +309,7 @@ async function createServer() {
     if (!allowWaitlistRequest(clientIp)) {
       res.status(429).json({
         error:
-          'Too many requests from this connection. Please wait a few minutes or email john@harborsupport.org directly.',
+          'Too many requests from this connection. Please wait a few minutes or email jstewart@harborsupport.org directly.',
       });
       return;
     }
@@ -317,9 +317,7 @@ async function createServer() {
     const input = {
       fullName: typeof req.body?.fullName === 'string' ? req.body.fullName : '',
       email: typeof req.body?.email === 'string' ? req.body.email : '',
-      focusArea: typeof req.body?.focusArea === 'string' ? req.body.focusArea : '',
-      region: typeof req.body?.region === 'string' ? req.body.region.trim().slice(0, 80) : '',
-      acceptedConsent: Boolean(req.body?.acceptedConsent),
+      phone: typeof req.body?.phone === 'string' ? req.body.phone.trim().slice(0, 40) : '',
     };
 
     const validation = validateWaitlistForm(input);
@@ -335,14 +333,13 @@ async function createServer() {
     const submittedAt = new Date().toISOString();
     const cleanName = input.fullName.trim();
     const cleanEmail = input.email.trim();
-    const cleanRegion = input.region || null;
+    const cleanPhone = input.phone || null;
 
     const emailPayload = buildWaitlistEmailPayload({
       referenceCode,
       fullName: cleanName,
       email: cleanEmail,
-      focusArea: input.focusArea,
-      region: cleanRegion,
+      phone: cleanPhone,
       submittedAt,
     });
 
@@ -352,30 +349,29 @@ async function createServer() {
         res.status(503).json({
           error:
             delivery.error ||
-            'Unable to deliver your request right now. Please email john@harborsupport.org directly.',
+            'Unable to deliver your request right now. Please email jstewart@harborsupport.org directly.',
         });
         return;
       }
 
       console.log(
-        `Onboarding request ${referenceCode} delivered via ${delivery.provider}${delivery.emailId ? ` (emailId: ${delivery.emailId})` : ''}`,
+        `Contact request ${referenceCode} delivered via ${delivery.provider}${delivery.emailId ? ` (emailId: ${delivery.emailId})` : ''}`,
       );
 
       res.status(201).json({
         referenceCode,
         fullName: cleanName,
         email: cleanEmail,
-        focusArea: input.focusArea,
-        region: cleanRegion,
+        phone: cleanPhone,
         submittedAt,
       });
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : 'Unexpected email delivery error.';
-      console.error(`Waitlist delivery failed for ${referenceCode}:`, message);
+      console.error(`Contact delivery failed for ${referenceCode}:`, message);
       res.status(502).json({
         error:
-          'We could not deliver your request right now. Please try again or email john@harborsupport.org directly.',
+          'We could not deliver your request right now. Please try again or email jstewart@harborsupport.org directly.',
       });
     }
   });

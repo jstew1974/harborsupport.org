@@ -1,6 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CLINICAL_METRICS, HERO_IMAGE } from '../data/harborContent';
 import { SafeImage } from './SafeImage';
+
+const INTERACTIVE_DEMO_URL = 'https://jstew1974.github.io/Harbor-support-app-/';
 
 interface HeroSectionProps {
   onRequestAccess: () => void;
@@ -32,19 +34,31 @@ export function HeroSection({ onRequestAccess }: HeroSectionProps) {
                 step.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-5">
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href={INTERACTIVE_DEMO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
+                >
+                  <span>Try Interactive Demo</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+
                 <button
                   type="button"
                   onClick={onRequestAccess}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-medium text-[#11222C] bg-white border border-[#CBD8DF] hover:border-[#0E5A6D] hover:text-[#0E5A6D] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Get Started</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
+              </div>
 
+              <div className="mt-4">
                 <a
                   href="#care-finder"
-                  className="inline-flex items-center gap-1.5 py-2.5 text-sm font-medium text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/40 hover:decoration-[#0E5A6D] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E5A6D] hover:text-[#0A4655] underline underline-offset-4 decoration-[#0E5A6D]/40 hover:decoration-[#0E5A6D] transition-colors whitespace-nowrap"
                 >
                   Search Verified Care Resources
                 </a>

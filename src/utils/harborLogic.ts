@@ -1,9 +1,7 @@
 export interface WaitlistFormInput {
   fullName: string;
   email: string;
-  focusArea: string;
-  region: string;
-  acceptedConsent: boolean;
+  phone: string;
 }
 
 export interface WaitlistValidationResult {
@@ -29,14 +27,8 @@ export interface FormattedTextBlock {
   text: string;
 }
 
-export const SUPPORT_FOCUS_OPTIONS = [
-  'Anxiety & Daily Stress',
-  'Sleep & Burnout Recovery',
-  'Between-Session Therapy Support',
-  'Clinician or Care Team',
-] as const;
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_ALLOWED_PATTERN = /^[0-9+\-().\s]+$/;
 
 export function validateWaitlistForm(
   input: WaitlistFormInput,
@@ -44,6 +36,7 @@ export function validateWaitlistForm(
   const errors: Partial<Record<keyof WaitlistFormInput, string>> = {};
   const trimmedName = input.fullName.trim();
   const trimmedEmail = input.email.trim();
+  const trimmedPhone = input.phone.trim();
 
   if (trimmedName.length < 2) {
     errors.fullName = 'Please enter your name (at least 2 characters).';
@@ -55,17 +48,15 @@ export function validateWaitlistForm(
     errors.email = 'Please enter a valid email address.';
   }
 
-  if (
-    !SUPPORT_FOCUS_OPTIONS.includes(
-      input.focusArea as (typeof SUPPORT_FOCUS_OPTIONS)[number],
-    )
-  ) {
-    errors.focusArea = 'Please choose a primary focus area.';
-  }
-
-  if (!input.acceptedConsent) {
-    errors.acceptedConsent =
-      'Please confirm you understand Harbor is not an emergency service.';
+  if (trimmedPhone.length > 0) {
+    const digitsOnly = trimmedPhone.replace(/\D/g, '');
+    if (
+      trimmedPhone.length > 30 ||
+      !PHONE_ALLOWED_PATTERN.test(trimmedPhone) ||
+      digitsOnly.length < 7
+    ) {
+      errors.phone = 'Please enter a valid phone number or leave this blank.';
+    }
   }
 
   return {
