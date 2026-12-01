@@ -1,6 +1,10 @@
+import { Mail } from 'lucide-react';
 import { HARBOR_CONTACTS, HARBOR_PHONE } from '../data/harborContent';
+import { buildDirectInquiryMailto } from '../utils/harborLogic';
 
 export function Footer() {
+  const inquiryHref = buildDirectInquiryMailto();
+
   return (
     <footer
       id="contact"
@@ -21,23 +25,33 @@ export function Footer() {
             </p>
           </div>
 
-          <nav
-            aria-label="Footer"
-            className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#4C6270]"
-          >
-            <a href="#roadmap" className="hover:text-[#11222C] transition-colors">
-              Roadmap
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <nav
+              aria-label="Footer"
+              className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#4C6270]"
+            >
+              <a href="#roadmap" className="hover:text-[#11222C] transition-colors">
+                Roadmap
+              </a>
+              <a href="#approach" className="hover:text-[#11222C] transition-colors">
+                Approach
+              </a>
+              <a href="#outcomes" className="hover:text-[#11222C] transition-colors">
+                Outcomes
+              </a>
+              <a href="#contact" className="hover:text-[#11222C] transition-colors">
+                Contact
+              </a>
+            </nav>
+
+            <a
+              href={inquiryHref}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#0E5A6D] hover:bg-[#0A4655] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Email jstewart@harborsupport.org</span>
             </a>
-            <a href="#approach" className="hover:text-[#11222C] transition-colors">
-              Approach
-            </a>
-            <a href="#outcomes" className="hover:text-[#11222C] transition-colors">
-              Outcomes
-            </a>
-            <a href="#contact" className="hover:text-[#11222C] transition-colors">
-              Contact
-            </a>
-          </nav>
+          </div>
         </div>
 
         <div className="py-6 border-b border-[#EEF3F5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
