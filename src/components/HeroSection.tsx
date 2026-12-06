@@ -3,7 +3,7 @@ import { CLINICAL_METRICS, HERO_IMAGE } from '../data/harborContent';
 import { SafeImage } from './SafeImage';
 
 const INTERACTIVE_DEMO_URL = 'https://jstew1974.github.io/Harbor-support-app-/';
-const WATCH_VIDEO_URL = 'https://youtu.be/yWKPI--hxWw?si=wSzYJ3fdZOZNChtw';
+const WATCH_VIDEO_URL = 'https://youtu.be/https://yWKPI--hxWw?si=FKuhbjiXOjX1BUpP';
 
 export function HeroSection() {
   return (
